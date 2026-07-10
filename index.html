@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceNow AI Architect Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0b10;
+            --bg-secondary: rgba(18, 20, 32, 0.7);
+            --bg-tertiary: rgba(26, 29, 46, 0.95);
+            --accent-primary: #6366f1;
+            --accent-primary-glow: rgba(99, 102, 241, 0.4);
+            --accent-secondary: #a855f7;
+            --accent-tertiary: #14b8a6;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-dark: #4b5563;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(99, 102, 241, 0.3) transparent;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            backdrop-filter: blur(12px);
+            z-index: 10;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: white;
+            box-shadow: 0 0 15px var(--accent-primary-glow);
+        }
+
+        .logo-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #ffffff, #d8b4fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.03);
+            padding-left: 1.25rem;
+        }
+
+        .nav-item.active {
+            color: white;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.05));
+            border-left: 4px solid var(--accent-primary);
+            box-shadow: inset 0 0 10px rgba(99, 102, 241, 0.05);
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .pdi-badge {
+            background-color: rgba(20, 184, 166, 0.1);
+            border: 1px solid rgba(20, 184, 166, 0.2);
+            border-radius: 6px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.8rem;
+            color: var(--accent-tertiary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pdi-badge .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-tertiary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-tertiary);
+        }
+
+        /* Main Workspace */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 80px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            background-color: rgba(10, 11, 16, 0.5);
+            backdrop-filter: blur(12px);
+        }
+
+        .page-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-primary), #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.7rem 1.4rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px var(--accent-primary-glow);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.6);
+        }
+
+        .btn:disabled {
+            background: var(--text-dark);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: none;
+        }
+
+        /* Tab Content Panel */
+        .tab-panel {
+            flex-grow: 1;
+            padding: 2.5rem;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Panels layout grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+            height: 100%;
+            align-items: start;
+        }
+
+        .grid-full {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Card Panels */
+        .panel-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: border 0.3s;
+        }
+
+        .panel-card:hover {
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Input Controls */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .text-input {
+            width: 100%;
+            background-color: rgba(10, 11, 16, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            padding: 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+        }
+
+        textarea.text-input {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Loading Overlay & Spinner */
+        .loading-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            gap: 1.5rem;
+            text-align: center;
+        }
+
+        .loading-ring {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(99, 102, 241, 0.1);
+            border-top: 4px solid var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite, glow 2s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .loading-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Compliance circular gauge */
+        .score-container {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .gauge-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .gauge-track {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 8;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: url(#scoreGrad);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283; /* 283 is empty, 0 is full */
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gauge-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: 'Space Grotesk', sans-serif;
+            color: white;
+        }
+
+        .score-details h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .score-details p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            line-height: 1.4;
+        }
+
+        /* Improvements Checklists & Cards */
+        .improvements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .improvement-item {
+            background-color: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: all 0.3s;
+        }
+
+        .improvement-item.fixed {
+            background-color: rgba(16, 185, 129, 0.05);
+            border-color: rgba(16, 185, 129, 0.15);
+        }
+
+        .improvement-item .icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .improvement-item.unfixed .icon {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+        }
+
+        .improvement-item.fixed .icon {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .improvement-text {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: var(--text-main);
+        }
+
+        /* AI Review Widget YES/NO Card */
+        .review-decision-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+            text-align: center;
+            margin-top: 1.5rem;
+            animation: pulse-border 3s infinite alternate;
+        }
+
+        @keyframes pulse-border {
+            0% { border-color: rgba(99, 102, 241, 0.2); }
+            100% { border-color: rgba(168, 85, 247, 0.5); }
+        }
+
+        .decision-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .decision-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .decision-actions {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .decision-actions button {
+            flex: 1;
+            padding: 0.8rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+        }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .btn-no:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        /* Schema tables accordion and details */
+        .table-accordion {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .accordion-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.02);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .accordion-header {
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.3s;
+        }
+
+        .accordion-header:hover {
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .accordion-header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .table-tag {
+            background-color: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .table-tag.extends-task {
+            background-color: rgba(20, 184, 166, 0.15);
+            color: #2dd4bf;
+            border-color: rgba(20, 184, 166, 0.2);
+        }
+
+        .table-label {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .accordion-icon {
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-muted);
+            transition: transform 0.3s;
+        }
+
+        .accordion-item.open .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            display: none;
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .accordion-item.open .accordion-content {
+            display: block;
+        }
+
+        .table-desc-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .table-fields-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 180px 120px 100px 1fr;
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 0.88rem;
+            align-items: center;
+        }
+
+        .field-row.header-row {
+            background-color: rgba(255, 255, 255, 0.03);
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .field-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            color: #d1d5db;
+        }
+
+        .field-type {
+            color: #c084fc;
+        }
+
+        .field-mandatory {
+            color: var(--error);
+            font-weight: bold;
+        }
+
+        .field-reason {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        /* Workflows lists */
+        .workflow-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--accent-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .flow-details-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .flow-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.25rem;
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+
+        .flow-card h5 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .flow-steps {
+            list-style: decimal;
+            margin-left: 1.25rem;
+            margin-top: 0.5rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Deployment Console & Logging */
+        .console-log {
+            background-color: #050508;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: 'Space Grotesk', monospace;
+            font-size: 0.85rem;
+            color: #34d399;
+            height: 350px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Audit Grid */
+        .audit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .audit-card {
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .audit-card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            color: var(--accent-tertiary);
+        }
+
+        .audit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .audit-status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .audit-status-badge.verified {
+            color: var(--success);
+        }
+
+        .audit-status-badge.unverified {
+            color: var(--error);
+        }
+
+        /* Status Banner for empty states */
+        .empty-banner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 5rem 2rem;
+            gap: 1.2rem;
+            text-align: center;
+            border: 2px dashed rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+
+        .empty-banner svg {
+            width: 48px;
+            height: 48px;
+            stroke: var(--accent-primary);
+            opacity: 0.7;
+        }
+
+        .empty-banner-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .empty-banner-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            max-width: 400px;
+        }
+
+        /* Markdown Summary Area */
+        .summary-md {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .summary-md h1, .summary-md h2, .summary-md h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: white;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .summary-md h2 { border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem; }
+
+        .summary-md ul, .summary-md ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-md li {
+            margin-bottom: 0.35rem;
+        }
+
+        .summary-md code {
+            font-family: monospace;
+            background-color: rgba(255, 255, 255, 0.08);
+            padding: 0.15rem 0.35rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .summary-md pre {
+            background-color: #050508;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-md pre code {
+            background-color: transparent;
+            padding: 0;
+            font-size: 0.85rem;
+            color: #d1d5db;
+        }
+
+        .summary-md p {
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo-container">
+            <div class="logo-icon">SN</div>
+            <div class="logo-text">AI Architect</div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="switchTab('design-tab')">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                <span>Architect Workspace</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('review-tab')">
+                <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>AI Design Review</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('schema-tab')">
+                <svg viewBox="0 0 24 24"><path d="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4m0 5c0 2.21-3.58 4-8 4s-8-1.79-8-4"/></svg>
+                <span>Schema Explorer</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('workflows-tab')">
+                <svg viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span>Workflows & Roles</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('deploy-tab')">
+                <svg viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                <span>Deploy Engine</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('verify-tab')">
+                <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span>PDI Auditor</span>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="pdi-badge">
+                <div class="dot"></div>
+                <span>ServiceNow Lab PDI Connected</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Top Title Bar -->
+        <div class="top-bar">
+            <div class="page-title" id="page-title-text">Architect Workspace</div>
+            <div class="top-bar-actions">
+                <button class="btn btn-secondary" onclick="resetForm()">Reset Model</button>
+                <button class="btn" onclick="generateBlueprintBtn()">Generate Architecture</button>
+            </div>
+        </div>
+
+        <!-- TAB 1: DESIGN WORKSPACE -->
+        <div class="tab-panel active" id="design-tab">
+            <div class="grid-2" id="design-layout">
+                <!-- Inputs Card -->
+                <div class="panel-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Solution Requirements Input</h3>
+                            <p class="card-subtitle">State your business problem and app targets in plain language</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Business Problem / Requirement Statement</label>
+                        <textarea class="text-input" id="problem-input" placeholder="E.g., We need a municipal service request application. Citizens should submit permit applications (for buildings, events) and report issues like noise complaints. Officers should approve permits, inspect building areas, and assign complaints. It needs scheduled jobs for escalations and workflows for state transitions..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Target Application Name (Optional)</label>
+                        <input type="text" class="text-input" id="app-name-input" placeholder="E.g., Municipal Services Management">
+                    </div>
+
+                    <button class="btn" style="width: 100%; margin-top: 1rem;" onclick="generateBlueprintBtn()" id="generate-main-btn">
+                        <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2;"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        Compile App Architecture Swarm
+                    </button>
+                </div>
+
+                <!-- Live Summary Screen -->
+                <div class="panel-card" style="height: 100%; display: flex; flex-direction: column;">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Architecture Blueprint Report</h3>
+                            <p class="card-subtitle">AI solution architect summary and technical structure</p>
+                        </div>
+                        <div id="quick-score-badge" style="display: none; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 6px; padding: 0.4rem 0.8rem; font-size: 0.85rem; font-weight: 600; color: #818cf8;">
+                            Compliance Score: <span id="quick-score-val">--</span>/100
+                        </div>
+                    </div>
+
+                    <!-- Loading Screen -->
+                    <div class="loading-container" id="generation-loader">
+                        <div class="loading-ring"></div>
+                        <div>
+                            <div class="loading-title" id="loading-step">Analyzing requirements...</div>
+                            <div class="loading-text">Spawning LangGraph agent swarm (BA Agent -> Architecture Agent -> Table -> Field -> Security -> Workflows -> Validator)</div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div class="empty-banner" id="empty-design-banner">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                        <div class="empty-banner-title">No blueprint compiled yet</div>
+                        <div class="empty-banner-desc">Write your business description on the left and click Compile to run the Swarm generator.</div>
+                    </div>
+
+                    <!-- Compiled Content Summary -->
+                    <div style="flex-grow: 1; overflow-y: auto; padding-right: 0.5rem; display: none;" id="compiled-summary-area">
+                        <div class="summary-md" id="summary-md-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: AI DESIGN REVIEW -->
+        <div class="tab-panel" id="review-tab">
+            <div class="grid-2">
+                <!-- Score & Improvements List -->
+                <div class="panel-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Design Quality Review</h3>
+                            <p class="card-subtitle">Automated validation of field duplicates, parent hierarchies, references, and workflows</p>
+                        </div>
+                    </div>
+
+                    <div class="score-container">
+                        <div class="gauge-wrapper">
+                            <svg class="gauge-svg">
+                                <defs>
+                                    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#818cf8"></stop>
+                                        <stop offset="100%" stop-color="#c084fc"></stop>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="gauge-track" cx="60" cy="60" r="45"></circle>
+                                <circle class="gauge-fill" id="circular-gauge" cx="60" cy="60" r="45"></circle>
+                            </svg>
+                            <div class="gauge-text" id="gauge-score-value">0</div>
+                        </div>
+                        <div class="score-details">
+                            <h4>Compliance Audit Score</h4>
+                            <p id="score-explanation-text">Please generate a blueprint first to evaluate compliance against ServiceNow development standards.</p>
+                        </div>
+                    </div>
+
+                    <h4 style="font-size: 1rem; margin-bottom: 1rem; font-weight: 600; color: white;">Audit Items Detected:</h4>
+                    <div class="improvements-list" id="review-checklist-container">
+                        <div style="text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+                            No compliance reports. Generate a blueprint first.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fix Automatically Card -->
+                <div class="panel-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 350px;">
+                    <div id="ai-review-banner-empty" style="text-align: center; color: var(--text-muted);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 48px; height: 48px; margin-bottom: 1rem; stroke: var(--text-dark);"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        <p>Generate a blueprint to activate the AI Review auto-remediation engine.</p>
+                    </div>
+
+                    <div id="ai-review-card-active" style="display: none; width: 100%;">
+                        <div class="review-decision-card">
+                            <div class="decision-title">
+                                <span>🤖 Virtual Solution Reviewer</span>
+                            </div>
+                            <p class="decision-desc">
+                                I found architectural non-conformances in this blueprint. I can automatically refactor the schemas to use standard task extensions, correct references, deduplicate fields, and insert audit configurations.
+                            </p>
+                            <div class="decision-actions">
+                                <button class="btn-no" onclick="alert('Architect confirmed current blueprint design. Proceeding with deployment layout.');">No, Keep As Is</button>
+                                <button class="btn-yes" onclick="applyAutomaticFixes()" id="fix-blueprint-btn">Yes, Fix Automatically</button>
+                            </div>
+                        </div>
+                        
+                        <div class="loading-container" id="fixing-loader" style="margin-top: 2rem; display: none;">
+                            <div class="loading-ring"></div>
+                            <div class="loading-title">Refactoring blueprint architecture...</div>
+                            <div class="loading-text">LLM Editor resolving inheritance models and field schemas. Re-auditing results.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: SCHEMA EXPLORER -->
+        <div class="tab-panel" id="schema-tab">
+            <div class="grid-full">
+                <div class="panel-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Database Schema and Field Rationales</h3>
+                            <p class="card-subtitle">Scoped tables structure, inheritance parent configurations, and custom fields</p>
+                        </div>
+                    </div>
+
+                    <div class="table-accordion" id="tables-accordion-container">
+                        <div class="empty-banner">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4m0 5c0 2.21-3.58 4-8 4s-8-1.79-8-4"/></svg>
+                            <div class="empty-banner-title">No tables defined</div>
+                            <div class="empty-banner-desc">Generate a blueprint to explore tables, field configurations, and architectural rationales.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: WORKFLOWS & SECURITY -->
+        <div class="tab-panel" id="workflows-tab">
+            <div class="grid-2">
+                <!-- Automation Workflows Card -->
+                <div class="panel-card" style="max-height: 70vh; overflow-y: auto;">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Client Scripts & Business Logic</h3>
+                            <p class="card-subtitle">Server actions, dynamic form client rules, and workflows</p>
+                        </div>
+                    </div>
+                    
+                    <div id="workflows-elements-container">
+                        <div class="empty-banner" style="border: none; padding: 2rem;">
+                            <p class="empty-banner-desc">Generate a blueprint to view catalog client scripts, business rules, and UI policies.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Roles, Groups & ACLs Card -->
+                <div class="panel-card" style="max-height: 70vh; overflow-y: auto;">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Access Control (Roles, Groups & ACLs)</h3>
+                            <p class="card-subtitle">Permissions matrix, user groups, and record validation criteria</p>
+                        </div>
+                    </div>
+
+                    <div id="security-elements-container">
+                        <div class="empty-banner" style="border: none; padding: 2rem;">
+                            <p class="empty-banner-desc">Generate a blueprint to view custom roles, security groups, and ACL matrices.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: DEPLOY ENGINE -->
+        <div class="tab-panel" id="deploy-tab">
+            <div class="grid-2">
+                <!-- Deploy Control Card -->
+                <div class="panel-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Deploy Schema to PDI</h3>
+                            <p class="card-subtitle">Automate scoped asset registration directly on your developer instance</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 2rem; background-color: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.15); border-radius: 8px; padding: 1.25rem;">
+                        <h4 style="font-size: 0.95rem; font-weight: 600; color: white; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; stroke: #818cf8;"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Deployment Information
+                        </h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+                            Deployment will create the scoped application, registers defined custom tables, injects fields/choices, constructs portal variables, loads scripts, creates custom roles/groups, and establishes ACL matrices automatically.
+                        </p>
+                    </div>
+
+                    <button class="btn" style="width: 100%; padding: 1rem;" id="deploy-pdi-btn" onclick="deployToPDI()" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; stroke: white;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Initiate ServiceNow Deployment
+                    </button>
+                    
+                    <div id="deploy-pdi-loader" class="loading-container" style="display: none; margin-top: 1.5rem; padding: 1rem;">
+                        <div class="loading-ring"></div>
+                        <div class="loading-title">Communicating with PDI API...</div>
+                        <div class="loading-text">Deploying tables, client scripts, business rules and access structures.</div>
+                    </div>
+                </div>
+
+                <!-- Log Terminal Card -->
+                <div class="panel-card" style="display: flex; flex-direction: column;">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Live Deployment Logs</h3>
+                            <p class="card-subtitle">Real-time compilation logs from ServiceNow REST gateway</p>
+                        </div>
+                    </div>
+
+                    <div class="console-log" id="deploy-console">
+                        [Deploy Engine] Ready. Generate a blueprint and click Deploy to stream logs here.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: PDI AUDITOR -->
+        <div class="tab-panel" id="verify-tab">
+            <div class="grid-full">
+                <div class="panel-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Personal Developer Instance Configuration Audit</h3>
+                            <p class="card-subtitle">Verify that generated tables, roles, variables, and workflows exist on the instance</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="runAuditVerify()" id="audit-verify-btn" disabled>Run Verification Audit</button>
+                    </div>
+                    
+                    <div id="audit-verify-loader" class="loading-container" style="display: none; padding: 2rem;">
+                        <div class="loading-ring"></div>
+                        <div class="loading-title">Scanning ServiceNow Schema Dictionary...</div>
+                        <div class="loading-text">Checking sys_db_object, sys_script_client, sys_user_role, and sys_hub_flow.</div>
+                    </div>
+
+                    <div class="audit-grid" id="audit-results-grid">
+                        <div class="empty-banner" style="grid-column: 1 / -1;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                            <div class="empty-banner-title">No Audit Performed</div>
+                            <div class="empty-banner-desc">Deploy your scoped application first, then run verification to query structural presence on the ServiceNow PDI.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentBlueprint = null;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            // Highlight nav item
+            const idxMap = {
+                'design-tab': 0,
+                'review-tab': 1,
+                'schema-tab': 2,
+                'workflows-tab': 3,
+                'deploy-tab': 4,
+                'verify-tab': 5
+            };
+            const navItems = document.querySelectorAll('.nav-item');
+            if (navItems[idxMap[tabId]]) {
+                navItems[idxMap[tabId]].classList.add('active');
+            }
+
+            // Set title
+            const titleMap = {
+                'design-tab': 'Architect Workspace',
+                'review-tab': 'AI Design Review',
+                'schema-tab': 'Schema Explorer',
+                'workflows-tab': 'Workflows & Security Roles',
+                'deploy-tab': 'Deploy Engine',
+                'verify-tab': 'PDI Dictionary Auditor'
+            };
+            document.getElementById('page-title-text').innerText = titleMap[tabId];
+            
+            if (tabId === 'review-tab' && currentBlueprint) {
+                // Trigger gauge animation on tab switch
+                animateGauge(currentBlueprint.validator_score || 0);
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('problem-input').value = '';
+            document.getElementById('app-name-input').value = '';
+            currentBlueprint = null;
+            
+            document.getElementById('compiled-summary-area').style.display = 'none';
+            document.getElementById('empty-design-banner').style.display = 'flex';
+            document.getElementById('quick-score-badge').style.display = 'none';
+            
+            document.getElementById('deploy-pdi-btn').disabled = true;
+            document.getElementById('audit-verify-btn').disabled = true;
+            
+            // Reset reviews
+            document.getElementById('gauge-score-value').innerText = '0';
+            document.getElementById('score-explanation-text').innerText = 'Please generate a blueprint first to evaluate compliance against ServiceNow development standards.';
+            document.getElementById('review-checklist-container').innerHTML = `
+                <div style="text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+                    No compliance reports. Generate a blueprint first.
+                </div>
+            `;
+            document.getElementById('ai-review-banner-empty').style.display = 'flex';
+            document.getElementById('ai-review-card-active').style.display = 'none';
+            
+            // Accordions & Elements
+            document.getElementById('tables-accordion-container').innerHTML = `
+                <div class="empty-banner">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4m0 5c0 2.21-3.58 4-8 4s-8-1.79-8-4"/></svg>
+                    <div class="empty-banner-title">No tables defined</div>
+                    <div class="empty-banner-desc">Generate a blueprint to explore tables, field configurations, and architectural rationales.</div>
+                </div>
+            `;
+            document.getElementById('workflows-elements-container').innerHTML = `
+                <div class="empty-banner" style="border: none; padding: 2rem;">
+                    <p class="empty-banner-desc">Generate a blueprint to view catalog client scripts, business rules, and UI policies.</p>
+                </div>
+            `;
+            document.getElementById('security-elements-container').innerHTML = `
+                <div class="empty-banner" style="border: none; padding: 2rem;">
+                    <p class="empty-banner-desc">Generate a blueprint to view custom roles, security groups, and ACL matrices.</p>
+                </div>
+            `;
+            
+            document.getElementById('deploy-console').innerText = '[Deploy Engine] Ready. Generate a blueprint and click Deploy to stream logs here.';
+            document.getElementById('audit-results-grid').innerHTML = `
+                <div class="empty-banner" style="grid-column: 1 / -1;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <div class="empty-banner-title">No Audit Performed</div>
+                    <div class="empty-banner-desc">Deploy your scoped application first, then run verification to query structural presence on the ServiceNow PDI.</div>
+                </div>
+            `;
+        }
+
+        async function generateBlueprintBtn() {
+            const problem = document.getElementById('problem-input').value.trim();
+            const targetName = document.getElementById('app-name-input').value.trim();
+            
+            if (!problem) {
+                alert("Please provide a requirements description statement first!");
+                return;
+            }
+            
+            // Show Loader
+            document.getElementById('empty-design-banner').style.display = 'none';
+            document.getElementById('compiled-summary-area').style.display = 'none';
+            document.getElementById('generation-loader').style.display = 'flex';
+            document.getElementById('loading-step').innerText = "Analyzing requirements...";
+            
+            // Animate Loader Status Text to simulate agent milestones
+            const milestones = [
+                { time: 1000, text: "Business Analyst enenriching requirements (Citizen features, Payment, GIS)..." },
+                { time: 4000, text: "Architecture Agent evaluating base table inheritance models (Task/CMDB/Incident/Custom)..." },
+                { time: 8000, text: "Table Agent mapping ServiceNow scoped structures..." },
+                { time: 12000, text: "Field Agent constructing schema columns and preventing duplicates..." },
+                { time: 16000, text: "Security Designer creating roles, user groups, and ACL rules..." },
+                { time: 20000, text: "Catalog Designer creating contextual variables & Portal items..." },
+                { time: 24000, text: "Workflow Agent generating scripts, UI policies, and business rules..." },
+                { time: 28000, text: "Validator Agent running compliance checks and scoring architecture..." }
+            ];
+            
+            const timerIds = [];
+            milestones.forEach(m => {
+                const id = setTimeout(() => {
+                    document.getElementById('loading-step').innerText = m.text;
+                }, m.time);
+                timerIds.push(id);
+            });
+
+            try {
+                let statement = problem;
+                if (targetName) {
+                    statement = `Application Target Name: ${targetName}. Description: ${problem}`;
+                }
+                
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ problem_statement: statement })
+                });
+                
+                timerIds.forEach(id => clearTimeout(id));
+                
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+                
+                const blueprint = await response.json();
+                currentBlueprint = blueprint;
+                
+                renderBlueprint(blueprint);
+                
+            } catch (err) {
+                timerIds.forEach(id => clearTimeout(id));
+                document.getElementById('generation-loader').style.display = 'none';
+                document.getElementById('empty-design-banner').style.display = 'flex';
+                alert("Error during blueprint generation: " + err.message);
+            }
+        }
+
+        function renderBlueprint(blueprint) {
+            // Hide loaders
+            document.getElementById('generation-loader').style.display = 'none';
+            document.getElementById('compiled-summary-area').style.display = 'block';
+            
+            // Show score badge in top header
+            document.getElementById('quick-score-badge').style.display = 'block';
+            document.getElementById('quick-score-val').innerText = blueprint.validator_score || '0';
+            
+            // Render markdown summary
+            renderMarkdown(blueprint.summary, 'summary-md-content');
+            
+            // Enable deploy and audit button
+            document.getElementById('deploy-pdi-btn').disabled = false;
+            document.getElementById('audit-verify-btn').disabled = false;
+            
+            // Render Review
+            document.getElementById('gauge-score-value').innerText = blueprint.validator_score || '0';
+            document.getElementById('score-explanation-text').innerText = blueprint.validator_explanation || '';
+            
+            // Render improvements checklist
+            const reviewContainer = document.getElementById('review-checklist-container');
+            reviewContainer.innerHTML = '';
+            
+            if (blueprint.validator_improvements && blueprint.validator_improvements.length > 0) {
+                blueprint.validator_improvements.forEach(imp => {
+                    reviewContainer.innerHTML += `
+                        <div class="improvement-item unfixed">
+                            <div class="icon">✕</div>
+                            <div class="improvement-text">${imp}</div>
+                        </div>
+                    `;
+                });
+                
+                // Show auto fix card
+                document.getElementById('ai-review-banner-empty').style.display = 'none';
+                document.getElementById('ai-review-card-active').style.display = 'block';
+            } else {
+                reviewContainer.innerHTML = `
+                    <div class="improvement-item fixed">
+                        <div class="icon">✓</div>
+                        <div class="improvement-text">Application architecture meets 100% compliance! No improvements recommended.</div>
+                    </div>
+                `;
+                document.getElementById('ai-review-banner-empty').style.display = 'flex';
+                document.getElementById('ai-review-card-active').style.display = 'none';
+                document.getElementById('ai-review-banner-empty').innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 48px; height: 48px; margin-bottom: 1rem; stroke: var(--success);"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <p style="color: var(--success); font-weight: 600;">Compliant Architecture Verified</p>
+                `;
+            }
+            
+            // Render Schema Accordions
+            const tablesContainer = document.getElementById('tables-accordion-container');
+            tablesContainer.innerHTML = '';
+            blueprint.tables.forEach((t, index) => {
+                const extClass = t.extends_table ? "extends-task" : "";
+                const extLabel = t.extends_table ? `extends ${t.extends_table}` : "custom table";
+                const fieldsRows = t.fields.map(f => {
+                    const mandatoryMark = f.mandatory ? '<span class="field-mandatory">*</span>' : '';
+                    const choicesMark = f.choices && f.choices.length > 0 ? `<br><small style="color: var(--accent-secondary)">Choices: ${f.choices.join(', ')}</small>` : '';
+                    const refMark = f.reference_table ? `<span style="color: var(--accent-tertiary)"> -> ${f.reference_table}</span>` : '';
+                    return `
+                        <div class="field-row">
+                            <div class="field-name">${f.name}</div>
+                            <div class="field-type">${f.type}${refMark}${choicesMark}</div>
+                            <div class="field-mandatory" style="text-align: center;">${mandatoryMark}</div>
+                            <div class="field-reason">${f.reason || ''}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                tablesContainer.innerHTML += `
+                    <div class="accordion-item" id="acc-table-${index}">
+                        <div class="accordion-header" onclick="toggleAccordion('acc-table-${index}')">
+                            <div class="accordion-header-left">
+                                <span class="table-tag ${extClass}">${extLabel.toUpperCase()}</span>
+                                <span class="table-label">${t.label} (<code>${t.name}</code>)</span>
+                            </div>
+                            <svg class="accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="table-desc-text">
+                                <strong>Rationale:</strong> ${t.rationale || 'Custom defined table structures.'}
+                            </div>
+                            <div class="table-fields-grid">
+                                <div class="field-row header-row">
+                                    <div>Field Schema Name</div>
+                                    <div>Type & Target</div>
+                                    <div style="text-align: center;">Mandatory</div>
+                                    <div>Architect Rationale (Why)</div>
+                                </div>
+                                ${fieldsRows}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Render Workflows Tab
+            const workflowsContainer = document.getElementById('workflows-elements-container');
+            workflowsContainer.innerHTML = '';
+            
+            // Catalog items
+            let catalogContent = "";
+            blueprint.catalog_items.forEach(cat => {
+                const variablesRows = cat.variables.map(v => `<li><strong>${v.label} (<code>${v.name}</code>)</strong> [${v.type}] - Mandatory: ${v.mandatory}</li>`).join('');
+                const scriptsRows = cat.scripts.map(s => `<li><strong>${s.name}</strong> (${s.type})</li>`).join('');
+                catalogContent += `
+                    <div class="flow-card" style="margin-bottom: 1rem;">
+                        <h5>Portal Catalog Item: ${cat.name}</h5>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">${cat.description}</p>
+                        <div style="margin-top: 0.75rem;">
+                            <strong style="font-size: 0.85rem; color: white;">Catalog Variables (Service-Specific):</strong>
+                            <ul style="margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-muted);">${variablesRows}</ul>
+                        </div>
+                        ${scriptsRows ? `
+                        <div style="margin-top: 0.5rem;">
+                            <strong style="font-size: 0.85rem; color: white;">Catalog Client Scripting:</strong>
+                            <ul style="margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-muted);">${scriptsRows}</ul>
+                        </div>` : ''}
+                    </div>
+                `;
+            });
+            
+            // Client scripts
+            let csContent = "";
+            blueprint.client_scripts.forEach(cs => {
+                csContent += `<li><strong>${cs.name}</strong> on table <code>${cs.table}</code> (${cs.type})</li>`;
+            });
+            
+            // Business rules
+            let brContent = "";
+            blueprint.business_rules.forEach(br => {
+                brContent += `<li><strong>${br.name}</strong> on table <code>${br.table}</code> (${br.when} insert: ${br.insert}, update: ${br.update})</li>`;
+            });
+
+            // UI policies
+            let uipContent = "";
+            blueprint.ui_policies.forEach(u => {
+                uipContent += `<li><strong>${u.short_description}</strong> on table <code>${u.table}</code> (Conditions: <code>${u.conditions}</code>)</li>`;
+            });
+
+            // Flows
+            let flowContent = "";
+            blueprint.flows.forEach(fl => {
+                const actsList = fl.actions.map(act => `<li>${act.name}: ${act.config}</li>`).join('');
+                flowContent += `
+                    <div class="flow-card">
+                        <h5>Flow: ${fl.name}</h5>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Trigger: Type=${fl.trigger.type}, Table=${fl.trigger.table || 'Service Portal'}</p>
+                        <ol class="flow-steps">${actsList}</ol>
+                    </div>
+                `;
+            });
+
+            workflowsContainer.innerHTML = `
+                <div class="workflow-section">
+                    <div class="section-title">Service Catalog Portal Items</div>
+                    <div class="flow-details-list">${catalogContent || '<p style="color: var(--text-muted); font-size: 0.88rem;">No catalog items defined</p>'}</div>
+                </div>
+                <div class="workflow-section">
+                    <div class="section-title">Client-Side Scripting & UI Policies</div>
+                    <ul style="margin-left: 1.25rem; font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">
+                        ${csContent || '<li>No custom client scripts</li>'}
+                        ${uipContent || '<li>No custom UI policies</li>'}
+                    </ul>
+                </div>
+                <div class="workflow-section">
+                    <div class="section-title">Server-Side Business Rules</div>
+                    <ul style="margin-left: 1.25rem; font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">
+                        ${brContent || '<li>No custom business rules</li>'}
+                    </ul>
+                </div>
+                <div class="workflow-section">
+                    <div class="section-title">Flow Designer Orchestrations</div>
+                    <div class="flow-details-list">${flowContent || '<p style="color: var(--text-muted); font-size: 0.88rem;">No flows defined</p>'}</div>
+                </div>
+            `;
+            
+            // Render Security Tab
+            const securityContainer = document.getElementById('security-elements-container');
+            securityContainer.innerHTML = '';
+            
+            let rolesRows = blueprint.roles.map(r => `<li><code>${r.name}</code>: ${r.description}</li>`).join('');
+            let groupsRows = blueprint.groups.map(g => `<li><strong>${g.name} Group</strong> (Roles: ${g.roles.join(', ')}) | Mock Users: ${g.members.join(', ')}</li>`).join('');
+            let aclsRows = blueprint.acls.map(a => `<li><code>${a.table}.${a.field}</code> - <strong>${a.operation.toUpperCase()}</strong> by roles: ${a.roles.join(', ')}</li>`).join('');
+            
+            securityContainer.innerHTML = `
+                <div class="workflow-section">
+                    <div class="section-title">Application Security Roles</div>
+                    <ul style="margin-left: 1.25rem; font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">${rolesRows}</ul>
+                </div>
+                <div class="workflow-section">
+                    <div class="section-title">User Assignment Groups</div>
+                    <ul style="margin-left: 1.25rem; font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">${groupsRows}</ul>
+                </div>
+                <div class="workflow-section">
+                    <div class="section-title">Access Control Lists (ACL Matrix)</div>
+                    <ul style="margin-left: 1.25rem; font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; height: 250px; overflow-y: auto;">${aclsRows}</ul>
+                </div>
+            `;
+            
+            // If we are in the review tab, trigger circular gauge animation
+            if (document.getElementById('review-tab').classList.contains('active')) {
+                animateGauge(blueprint.validator_score || 0);
+            }
+        }
+
+        function animateGauge(score) {
+            const gauge = document.getElementById('circular-gauge');
+            // circle radius = 45, circumference = 2 * PI * r = 2 * 3.14159 * 45 = 282.74 (approx 283)
+            const circumference = 283;
+            const offset = circumference - (score / 100) * circumference;
+            gauge.style.strokeDashoffset = offset;
+        }
+
+        function toggleAccordion(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('open')) {
+                el.classList.remove('open');
+            } else {
+                el.classList.add('open');
+            }
+        }
+
+        async function applyAutomaticFixes() {
+            if (!currentBlueprint) return;
+            
+            // Show fixing loader and hide card actions
+            document.getElementById('ai-review-card-active').style.display = 'none';
+            document.getElementById('ai-review-banner-empty').style.display = 'none';
+            document.getElementById('fixing-loader').style.display = 'flex';
+            
+            try {
+                const response = await fetch('/api/fix', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ blueprint: currentBlueprint })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+                
+                const fixedBlueprint = await response.json();
+                currentBlueprint = fixedBlueprint;
+                
+                // Hide fixing loader
+                document.getElementById('fixing-loader').style.display = 'none';
+                
+                // Rerender dashboard
+                renderBlueprint(fixedBlueprint);
+                
+                alert("AI Review Remediation Applied! Reviewing updated score...");
+                
+                // Highlight review tab score increase
+                switchTab('review-tab');
+                animateGauge(fixedBlueprint.validator_score || 0);
+                
+            } catch (err) {
+                document.getElementById('fixing-loader').style.display = 'none';
+                document.getElementById('ai-review-card-active').style.display = 'block';
+                alert("Error applying fixes: " + err.message);
+            }
+        }
+
+        async function deployToPDI() {
+            if (!currentBlueprint) return;
+            
+            const btn = document.getElementById('deploy-pdi-btn');
+            const loader = document.getElementById('deploy-pdi-loader');
+            const consoleEl = document.getElementById('deploy-console');
+            
+            btn.disabled = true;
+            loader.style.display = 'flex';
+            consoleEl.innerHTML = "[Deploy Engine] Triggering ServiceNow REST Deployment...\n";
+            
+            try {
+                const response = await fetch('/api/deploy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ blueprint: currentBlueprint })
+                });
+                
+                loader.style.display = 'none';
+                btn.disabled = false;
+                
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+                
+                const res = await response.json();
+                consoleEl.innerHTML += `\n🎉 STATUS: ${res.status.toUpperCase()}\n`;
+                consoleEl.innerHTML += `MESSAGE: ${res.message}\n\n`;
+                consoleEl.innerHTML += `Deployment Logs:\n`;
+                res.logs.forEach(log => {
+                    consoleEl.innerHTML += ` - ${log}\n`;
+                });
+                
+                // Auto scroll console
+                consoleEl.scrollTop = consoleEl.scrollHeight;
+                
+                alert("Deployment completed successfully!");
+                switchTab('verify-tab');
+                
+            } catch (err) {
+                loader.style.display = 'none';
+                btn.disabled = false;
+                consoleEl.innerHTML += `\n❌ ERROR: ${err.message}\n`;
+                alert("Deployment failed: " + err.message);
+            }
+        }
+
+        async function runAuditVerify() {
+            if (!currentBlueprint) return;
+            
+            const btn = document.getElementById('audit-verify-btn');
+            const loader = document.getElementById('audit-verify-loader');
+            const grid = document.getElementById('audit-results-grid');
+            
+            btn.disabled = true;
+            loader.style.display = 'flex';
+            grid.innerHTML = '';
+            
+            try {
+                const response = await fetch('/api/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ blueprint: currentBlueprint })
+                });
+                
+                loader.style.display = 'none';
+                btn.disabled = false;
+                
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+                
+                const res = await response.json();
+                const audit = res.audit;
+                
+                grid.innerHTML = '';
+                
+                for (const [category, items] of Object.entries(audit)) {
+                    let itemsHtml = items.map(item => {
+                        const check = item.verified ? '✅ Verified' : '❌ Missing';
+                        const badgeClass = item.verified ? 'verified' : 'unverified';
+                        return `
+                            <div class="audit-item">
+                                <span>${item.name}</span>
+                                <span class="audit-status-badge ${badgeClass}">${check}</span>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    grid.innerHTML += `
+                        <div class="audit-card">
+                            <div class="audit-card-title">${category.toUpperCase()}</div>
+                            <div>${itemsHtml}</div>
+                        </div>
+                    `;
+                }
+                
+            } catch (err) {
+                loader.style.display = 'none';
+                btn.disabled = false;
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; color: var(--error); padding: 2rem;">
+                        Failed to run PDI configuration audit: ${err.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Extremely simple Markdown Renderer wrapper for client summaries
+        function renderMarkdown(mdText, targetId) {
+            let html = mdText;
+            
+            // headers
+            html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+            html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+            html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            
+            // bold & italic
+            html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
+            html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
+            
+            // lists
+            html = html.replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>');
+            // wrap LI tags that are siblings into a UL
+            html = html.replace(/(<li>.*<\/li>)/gim, '<ul>$1</ul>');
+            // deduplicate double UL tags
+            html = html.replace(/<\/ul>\s*<ul>/g, '');
+            
+            // code blocks
+            html = html.replace(/```javascript([\s\S]*?)```/gim, '<pre><code>$1</code></pre>');
+            html = html.replace(/```json([\s\S]*?)```/gim, '<pre><code>$1</code></pre>');
+            html = html.replace(/```([\s\S]*?)```/gim, '<pre><code>$1</code></pre>');
+            html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+            
+            // breaks
+            html = html.replace(/\n$/gim, '<br>');
+            
+            document.getElementById(targetId).innerHTML = html;
+        }
+    </script>
+</body>
+</html>

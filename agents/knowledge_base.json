@@ -1,0 +1,59 @@
+{
+  "tables": {
+    "task": {
+      "purpose": "Represents an activity, ticket, workflow, request, or process record requiring a lifecycle state flow, assignment routing, SLAs, or approval loops.",
+      "best_practices": "Always extend the 'task' table for any workflow-based custom applications (e.g. municipal permits, equipment orders, helpdesk assignments). Doing so inherits critical engine infrastructure (SLAs, approvals, assignment groups, states, work notes) for free, saving licensing and engineering cost.",
+      "reference_fields": {
+        "assignment_group": "sys_user_group",
+        "assigned_to": "sys_user",
+        "company": "core_company"
+      },
+      "inheritance": "Inherits number, state, priority, short_description, description, active, work_notes, comments, assignment_group, assigned_to, company, sys_created_on, sys_updated_on.",
+      "common_mistakes": "Redeclaring custom fields like 'state', 'priority', 'short_description', or 'description' on a table that already extends task. This creates duplicate columns, schema bloat, and crashes scripts."
+    },
+    "incident": {
+      "purpose": "Used strictly to manage break-fix service disruptions, unplanned outages, and IT failure reports.",
+      "best_practices": "Do NOT extend 'incident' for custom processes or service catalog items (like requests). Incident has a specialized ITIL lifecycle and is not meant for custom approvals or permits.",
+      "reference_fields": {
+        "caller_id": "sys_user",
+        "cmdb_ci": "cmdb_ci"
+      },
+      "inheritance": "Inherits all task fields, plus incident-specific fields (category, subcategory, close_code).",
+      "common_mistakes": "Extending incident to build permit systems, order systems, or facilities request apps. This violates ITSM best practices and leads to licensing audits."
+    },
+    "cmdb_ci": {
+      "purpose": "Base table for Configuration Items (CIs), assets, software licenses, physical devices, servers, and business services.",
+      "best_practices": "Extend 'cmdb_ci' (or its children like 'cmdb_ci_hardware') only for physical or logical assets that need to be tracked in the Configuration Management Database (CMDB).",
+      "reference_fields": {
+        "company": "core_company",
+        "location": "cmn_location"
+      },
+      "inheritance": "Inherits name, asset, company, cost, install_date, serial_number, model_number.",
+      "common_mistakes": "Extending cmdb_ci for service requests, logs, or transactions that require assignment lifecycles or SLAs. Extend 'task' instead."
+    },
+    "sys_user": {
+      "purpose": "Stores user profiles, credentials, contact information, and account details.",
+      "best_practices": "Never extend 'sys_user' or attempt to replicate user fields in text boxes. Always use reference fields (e.g. requester, caller) pointing to 'sys_user' so that the system automatically links to existing employee profiles.",
+      "inheritance": "Do not attempt to extend sys_user; ServiceNow blocks table inheritance for system core tables.",
+      "common_mistakes": "Declaring 'requester' or 'employee_name' as a string field. This duplicates user information and breaks portal integrations."
+    },
+    "cmn_department": {
+      "purpose": "Stores organization department hierarchies.",
+      "best_practices": "Always use a reference field pointing to 'cmn_department' (e.g. requester_department) rather than string choices or custom text. This ensures compliance with standard HR/corporate directories.",
+      "inheritance": "Do not extend; reference only.",
+      "common_mistakes": "Declaring 'department' as a choice list or text input."
+    },
+    "core_company": {
+      "purpose": "Stores customer, vendor, manufacturer, and supplier profiles.",
+      "best_practices": "Reference 'core_company' for tracking manufacturers of devices, vendor support entities, or external customer companies.",
+      "inheritance": "Do not extend; reference only.",
+      "common_mistakes": "Declaring company name as a simple text field."
+    },
+    "sys_user_group": {
+      "purpose": "Stores groups of users for task assignments, email notifications, and security role distributions.",
+      "best_practices": "Reference 'sys_user_group' for assignment categories. Tasks should be assigned to groups first, then members.",
+      "inheritance": "Do not extend; reference only.",
+      "common_mistakes": "Using custom tables to distribute tasks instead of using standard assignment groups."
+    }
+  }
+}
